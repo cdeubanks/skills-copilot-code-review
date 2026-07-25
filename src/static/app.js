@@ -2,6 +2,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // DOM elements
   const activitiesList = document.getElementById("activities-list");
   const messageDiv = document.getElementById("message");
+  const announcementBanner = document.getElementById("announcement-banner");
+  const announcementClose = document.querySelector(".announcement-close");
   const registrationModal = document.getElementById("registration-modal");
   const modalActivityName = document.getElementById("modal-activity-name");
   const signupForm = document.getElementById("signup-form");
@@ -43,6 +45,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Authentication state
   let currentUser = null;
+
+  // Announcement state: hide if previously dismissed
+  try {
+    if (announcementBanner) {
+      const dismissed = localStorage.getItem("announcementDismissed");
+      if (dismissed === "true") {
+        announcementBanner.classList.add("hidden");
+        announcementBanner.setAttribute("aria-hidden", "true");
+      }
+    }
+  } catch (e) {
+    // ignore localStorage errors
+  }
 
   // Time range mappings for the dropdown
   const timeRanges = {
@@ -865,4 +880,17 @@ document.addEventListener("DOMContentLoaded", () => {
   checkAuthentication();
   initializeFilters();
   fetchActivities();
+
+  // Announcement close handler
+  if (announcementClose && announcementBanner) {
+    announcementClose.addEventListener("click", () => {
+      announcementBanner.classList.add("hidden");
+      announcementBanner.setAttribute("aria-hidden", "true");
+      try {
+        localStorage.setItem("announcementDismissed", "true");
+      } catch (e) {
+        // ignore
+      }
+    });
+  }
 });
